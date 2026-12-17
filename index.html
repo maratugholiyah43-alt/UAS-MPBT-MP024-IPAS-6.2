@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jejak Satwa Nusantara</title>
+  <style>
+    :root {
+      --green-dark: #155136;
+      --green-main: #1b6543;
+      --green-soft: #e6f6ee;
+      --yellow-main: #f4b731;
+      --yellow-soft: #fff8dc;
+      --bg-page: #edf6f0;
+      --card-bg: #ffffff;
+      --text-main: #173024;
+      --text-muted: #5a7064;
+      --danger: #d94343;
+      --danger-soft: #fdeaea;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    .screen.active { display: flex; flex-direction: column; }
+
+    #screenHome {
+      padding: 8px 10px;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .home-card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(21, 81, 54, 0.12);
+      border: 1px solid #d7e8dd;
+      width: 100%;
+    }
+    .hero {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 10px 14px 12px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .pill-badge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #e8f8ef;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .btn-teacher-top {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .hero-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hero-eyebrow { font-size: 10px; font-weight: 800; color: #f9d876; letter-spacing: 0.7px; margin-bottom: 2px; }
+    .hero-title { font-size: 22px; line-height: 1.08; font-weight: 900; margin: 0 0 4px; }
+    .hero-sub { font-size: 11.5px; line-height: 1.3; color: #d8efe2; margin: 0; }
+    .hero-jeep { width: 72px; height: 60px; flex-shrink: 0; }
+
+    .home-body { padding: 10px 13px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .guide-box {
+      background: #f4faf6;
+      border: 1px solid #d5eadc;
+      border-radius: 13px;
+      padding: 8px 11px;
+    }
+    .guide-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .guide-title { font-size: 12.5px; font-weight: 800; color: var(--green-dark); }
+    .mission-pill {
+      background: #fff4d6;
+      color: #8c6200;
+      border: 1px solid #f4d98e;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .guide-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; line-height: 1.28; color: #365042; }
+    .guide-item { display: flex; align-items: flex-start; gap: 6px; }
+    .guide-ico { width: 16px; text-align: center; flex-shrink: 0; font-size: 12px; }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #4f6a5c;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .input-text, .input-area {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1.5px solid #cfe2d6;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      background: #fbfdfb;
+      font-family: inherit;
+    }
+    .input-area { resize: vertical; min-height: 58px; line-height: 1.35; font-size: 12.5px; }
+    .input-text:focus, .input-area:focus { border-color: var(--green-main); background: #fff; }
+
+    .kelas-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .kelas-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #cfe2d6;
+      background: #f8fbf9;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .kelas-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+    .warn-box {
+      display: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #f4c2c2;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .warn-box.show { display: block; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: var(--green-dark);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0d3623;
+    }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #0d3623; }
+
+    .btn-yellow {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 12px;
+      background: #f6c445;
+      color: #3d2a00;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #c9971d;
+    }
+    .btn-yellow:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9971d; }
+
+    .home-sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-outline {
+      width: 100%;
+      padding: 8px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #cfe2d6;
+      background: #fff;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #screenGame {
+      max-width: 720px;
+      padding: 8px 10px;
+      overflow: hidden;
+      gap: 6px;
+      justify-content: space-between;
+    }
+
+    .top-status-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 20px rgba(21, 81, 54, 0.08);
+      border: 1px solid #e1ede6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .player-header-row { display: flex; align-items: center; gap: 10px; }
+    .avatar-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .player-meta { display: flex; flex-direction: column; gap: 2px; }
+    .player-name-txt { font-size: 18px; font-weight: 900; color: #162e22; line-height: 1.1; }
+    .player-kelas-line { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .kelas-chip-pill { background: #e6f7ee; color: #176641; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+
+    .metrics-row { display: grid; grid-template-columns: 1fr 1fr 1.15fr auto auto; gap: 7px; align-items: stretch; }
+    .metric-box { border-radius: 14px; padding: 5px 5px; text-align: center; display: flex; flex-direction: column; justify-content: center; border: 1.5px solid transparent; }
+    .metric-box.score { background: #fff9e6; border-color: #f6e1a6; }
+    .metric-box.satwa { background: #eafaf1; border-color: #b7ebd0; }
+    .metric-box.waktu { background: #edf6fd; border-color: #c2e0f8; }
+    .metric-box.waktu.low { background: #fdeaea; border-color: #f4b8b8; }
+    .metric-lbl { font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.1; }
+    .metric-box.score .metric-lbl { color: #9a6900; }
+    .metric-box.satwa .metric-lbl { color: #1b7348; }
+    .metric-box.waktu .metric-lbl { color: #25689e; }
+    .metric-box.waktu.low .metric-lbl { color: #c62828; }
+    .metric-val { font-size: 17px; font-weight: 900; color: #162e22; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric-box.waktu.low .metric-val { color: #c62828; }
+
+    .sound-square-btn { width: 44px; border-radius: 14px; border: 1.5px solid #e1ece5; background: #f8fbf9; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .rank-pill-btn { border-radius: 14px; border: 1.5px solid #f4dc95; background: #fff6da; color: #5c4000; font-size: 13px; font-weight: 800; padding: 0 11px; cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+
+    .util-row { display: flex; align-items: center; gap: 7px; }
+    .util-sq-btn { width: 38px; height: 38px; border-radius: 12px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .util-sq-btn.green { background: #e9f8f0; border: 1.5px solid #bce8d1; }
+    .util-sq-btn.gray { background: #f5f7f8; border: 1.5px solid #dde3e7; }
+    .util-right-hint { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
+
+    .status-banner-strip {
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #173024;
+      border: 1px solid #e1ece5;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-banner-strip.alert { background: #fff2f2; border-color: #f3c2c2; color: #b42318; }
+
+    .arena-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; width: 100%; }
+    .canvas-frame { position: relative; border-radius: 18px; border: 4px solid #6e5234; background: #9ad18b; box-shadow: 0 8px 20px rgba(21,81,54,0.16); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .canvas-frame.shake { animation: bumpShake 0.24s ease; }
+    @keyframes bumpShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-6px, 0); }
+      50% { transform: translate(6px, 0); }
+      75% { transform: translate(-4px, 0); }
+    }
+    #gameCanvas { display: block; touch-action: none; }
+
+    .controls-bar { display: flex; justify-content: center; align-items: center; flex-shrink: 0; padding-bottom: 2px; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 38px); gap: 5px; justify-items: center; align-items: center; }
+    .dpad-btn { width: 54px; height: 38px; border-radius: 12px; border: 1.5px solid #cfe2d6; background: #fff; color: var(--green-dark); font-size: 16px; font-weight: 900; box-shadow: 0 3px 0 #d3e3d9; cursor: pointer; }
+    .dpad-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #d3e3d9; background: var(--green-soft); }
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 38, 27, 0.56); backdrop-filter: blur(3px); z-index: 50; align-items: center; justify-content: center; padding: 12px; }
+    .modal-backdrop.show { display: flex; }
+    .modal-card { width: 100%; max-width: 450px; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); }
+
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cat-pill { background: #e6f7ee; color: #16653f; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; text-transform: uppercase; }
+    .reward-pill { background: #fff4d6; color: #935f00; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; }
+    .quiz-timer-inline { font-size: 12px; font-weight: 800; color: #1b6543; background: #eafaf1; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; display: inline-block; }
+    .quiz-q { font-size: 16px; font-weight: 800; line-height: 1.38; color: #162e22; margin: 0 0 12px; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .opt-btn { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #dce8e1; background: #fff; color: #1a3327; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .opt-letter { width: 26px; height: 26px; border-radius: 50%; background: #e8f5ee; color: #186440; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .opt-btn.correct { border-color: #21a666; background: #e6f9ef; }
+    .opt-btn.correct .opt-letter { background: #21a666; color: #fff; }
+    .opt-btn.wrong { border-color: #d94343; background: #fdeaea; }
+    .opt-btn.wrong .opt-letter { background: #d94343; color: #fff; }
+
+    .feedback-box { display: none; padding: 11px 12px; border-radius: 12px; font-size: 13px; line-height: 1.42; font-weight: 700; margin-bottom: 12px; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #eafaf1; border: 1.5px solid #9de0bd; color: #165c3a; }
+    .feedback-box.no { background: #fff3f3; border: 1.5px solid #f4bebe; color: #9c2b2b; }
+
+    .animal-modal-card { padding: 0; overflow: hidden; }
+    .animal-hero { background: #e6f8ef; padding: 14px 16px 16px; text-align: center; }
+    .animal-tag { display: inline-block; background: #f6c445; color: #462f00; font-size: 10.5px; font-weight: 900; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
+    .timer-paused-note { display: inline-block; background: #155136; color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-left: 4px; margin-bottom: 8px; }
+    .animal-photo-frame {
+      width: 100%;
+      height: 220px;
+      border-radius: 14px;
+      border: 2px solid #cbead8;
+      background: #f4fbf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .animal-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+    }
+    .animal-name-big { font-size: 30px; font-weight: 900; color: var(--green-dark); margin: 10px 0 2px; }
+    .animal-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .animal-head-row { display: flex; justify-content: space-between; align-items: center; }
+    .animal-title { font-size: 20px; font-weight: 900; color: var(--green-dark); margin: 0; }
+    .animal-origin { font-size: 11.5px; font-weight: 800; color: #2b7b55; letter-spacing: 0.8px; text-transform: uppercase; }
+    .animal-emoji { font-size: 30px; }
+    .info-box { border: 1.5px solid #dcebe2; background: #f9fcfb; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: #2f463a; }
+    .info-box.fact { background: #fff9e6; border-color: #f4df9e; }
+    .info-box-title { font-size: 13px; font-weight: 800; color: var(--green-dark); margin-bottom: 3px; }
+    .info-box.fact .info-box-title { color: #8c5a00; }
+
+    .result-modal-card { padding: 0; overflow: hidden; }
+    .result-banner {
+      padding: 18px 18px 16px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #155136 0%, #238457 100%);
+    }
+    .result-banner.high-rank {
+      background: linear-gradient(135deg, #1b6b45 0%, #2ca369 60%, #e5ad24 100%);
+    }
+    .result-banner.low-rank {
+      background: linear-gradient(135deg, #255b7a 0%, #3989a8 100%);
+    }
+    .result-banner.time-out {
+      background: linear-gradient(135deg, #8c4a12 0%, #d47a1e 100%);
+    }
+    .result-badge-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .result-hero-icon {
+      font-size: 46px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      animation: popBounce 0.7s ease;
+    }
+    @keyframes popBounce {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .result-heading { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.2px; }
+    .result-sub-id { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, 0.92); }
+    .result-content { padding: 15px 18px 18px; }
+    .result-msg-card {
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .result-msg-card.high-rank { background: #fff8dc; border: 1.5px solid #f2cf6b; color: #5a3c00; }
+    .result-msg-card.low-rank { background: #eaf7fd; border: 1.5px solid #b5dff3; color: #164863; }
+    .result-msg-card.time-out { background: #fff3e6; border: 1.5px solid #f5c998; color: #7c3b07; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+    .stat-box { background: #f4faf6; border: 1.5px solid #d5e8dc; border-radius: 14px; padding: 10px; text-align: center; }
+    .stat-num { font-size: 21px; font-weight: 900; color: var(--green-dark); }
+    .stat-lbl { font-size: 11px; font-weight: 800; color: #5b7265; }
+
+    .sub-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 10px 28px rgba(21,81,54,0.1); border: 1px solid #d5e6dc; display: flex; flex-direction: column; gap: 12px; }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sub-title { font-size: 18px; font-weight: 900; color: var(--green-dark); margin: 0; }
+    .close-x-btn { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid #dce7e0; background: #f6faf7; color: #264234; font-size: 16px; font-weight: 900; cursor: pointer; }
+
+    .album-count { background: #e6f6ee; color: var(--green-dark); font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; }
+    .album-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .album-item { border: 1.5px dashed #d3e2d9; border-radius: 16px; padding: 10px; background: #f5fcf8; text-align: center; position: relative; }
+    .album-item.unlocked { border-style: solid; border-color: #21a666; background: #fff; cursor: pointer; }
+    .album-num { position: absolute; top: 7px; left: 9px; font-size: 11px; font-weight: 800; color: #6b8175; }
+    .album-check { position: absolute; top: 6px; right: 7px; width: 20px; height: 20px; border-radius: 50%; background: #1ca66b; color: #fff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .album-thumb { height: 74px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #e4a14a; font-weight: 900; margin-top: 8px; background: #f4fbf7; border-radius: 10px; padding: 4px; }
+    .album-thumb img { max-height: 66px; max-width: 100%; border-radius: 7px; object-fit: contain; }
+    .album-label { font-size: 12px; font-weight: 800; color: #7a8d83; margin-top: 6px; }
+    .album-item.unlocked .album-label { color: var(--green-dark); }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #cfe2d6; background: #f6fbf8; color: var(--green-dark); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .filter-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+    .lb-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #e6eee9; text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: #5c7567; background: #f4faf6; }
+    .rank-badge { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; font-size: 11px; font-weight: 900; background: #e6efe9; color: var(--green-dark); }
+    .rank-1 { background: #f6c445; color: #473000; }
+    .rank-2 { background: #d4dde3; color: #2b3a44; }
+    .rank-3 { background: #e6b895; color: #4b280d; }
+
+    .tabs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tab-btn { padding: 8px 6px; border-radius: 999px; border: 1.5px solid #d5e5db; background: #fff; color: #264234; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+    .teacher-sec { display: none; flex-direction: column; gap: 10px; }
+    .teacher-sec.active { display: flex; }
+
+    .editor-card { border: 1.5px solid #d5e6dc; border-radius: 18px; padding: 13px; background: #f9fcfa; display: flex; flex-direction: column; gap: 8px; }
+    .editor-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .editor-num-badge { font-size: 13.5px; font-weight: 900; color: var(--green-dark); }
+    .opts-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .ans-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; color: #2f4a3c; }
+    .ans-row select { padding: 7px 10px; border-radius: 10px; border: 1.5px solid #cfe2d6; background: #fff; font-weight: 800; color: var(--green-dark); }
+
+    .photo-preview-box { display: flex; align-items: center; gap: 10px; background: #eef8f2; border: 1px dashed #9fd4b7; border-radius: 12px; padding: 8px 10px; }
+    .photo-preview-img { width: 72px; height: 56px; border-radius: 9px; object-fit: contain; background: #fff; border: 1px solid #cce3d6; flex-shrink: 0; padding: 2px; }
+    .photo-preview-placeholder { width: 72px; height: 56px; border-radius: 9px; background: #fff; border: 1px solid #cce3d6; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+
+    .btn-sm { padding: 5px 10px; border-radius: 8px; border: 1px solid #cfe2d6; background: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; color: var(--green-dark); }
+    .btn-sm.del { border-color: #f2b4b4; color: #c62828; background: #fff8f8; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .item-card { border: 1px solid #dce8e1; border-radius: 12px; padding: 10px; background: #fafdfb; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <section id="screenHome" class="screen active">
+    <div class="home-card">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="pill-badge">🐾 IPAS · KELAS VI MI/SD</span>
+          <button class="btn-teacher-top" onclick="openTeacherLogin()">🔧 Mode Edit Guru</button>
+        </div>
+        <div class="hero-body">
+          <div>
+            <div class="hero-eyebrow">PETUALANGAN NUSANTARA</div>
+            <h1 class="hero-title">Jejak Satwa Nusantara</h1>
+            <p class="hero-sub">Kemudikan jip, jawab kuis, dan temukan 10 satwa Nusantara!</p>
+          </div>
+          <svg class="hero-jeep" viewBox="0 0 110 90" aria-hidden="true">
+            <circle cx="80" cy="24" r="14" fill="#f7cf52"/>
+            <ellipse cx="52" cy="72" rx="38" ry="8" fill="rgba(0,0,0,0.2)"/>
+            <path d="M18 46 L26 26 L68 26 L76 46 Z" fill="#f39c12" stroke="#5d3a00" stroke-width="2.5"/>
+            <rect x="28" y="31" width="16" height="12" rx="3" fill="#ffeaa7" stroke="#5d3a00" stroke-width="2"/>
+            <rect x="49" y="31" width="17" height="12" rx="3" fill="#ffeaa7" stroke="#5d3a00" stroke-width="2"/>
+            <rect x="12" y="45" width="76" height="18" rx="6" fill="#ff9f1a" stroke="#5d3a00" stroke-width="2.5"/>
+            <circle cx="84" cy="53" r="4" fill="#fff59d" stroke="#5d3a00" stroke-width="1.5"/>
+            <circle cx="30" cy="64" r="11" fill="#2c3e50" stroke="#111" stroke-width="2.5"/>
+            <circle cx="30" cy="64" r="4.5" fill="#dfe6e9"/>
+            <circle cx="70" cy="64" r="11" fill="#2c3e50" stroke="#111" stroke-width="2.5"/>
+            <circle cx="70" cy="64" r="4.5" fill="#dfe6e9"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="home-body">
+        <div class="guide-box">
+          <div class="guide-head">
+            <span class="guide-title">Petunjuk Bermain</span>
+            <span class="mission-pill">MISI 01</span>
+          </div>
+          <div class="guide-list">
+            <div class="guide-item"><span class="guide-ico">🎮</span><span>Setir jip dengan Panah, WASD, tombol arah, atau geser di HP.</span></div>
+            <div class="guide-item"><span class="guide-ico">🔍</span><span>Ambil <b>kaca pembesar</b> untuk kuis. Benar: <b id="lblGuidePts">+150 poin</b>, gerbong &amp; kartu satwa.</span></div>
+            <div class="guide-item"><span class="guide-ico">⭐🪨</span><span><b>Bintang</b>: <b id="lblGuideStar">+10 poin</b>. <b>Batu retak</b>: hentikan jip &amp; kurangi <b id="lblGuidePen">5 detik</b>.</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">Nama Pemain</div>
+          <input id="inputName" class="input-text" type="text" placeholder="Ketik nama lengkapmu..." maxlength="32" />
+        </div>
+
+        <div>
+          <div class="field-label">Pilih Kelas</div>
+          <div class="kelas-row">
+            <button class="kelas-btn active" data-kelas="VI-A" onclick="selectKelas('VI-A')">VI-A</button>
+            <button class="kelas-btn" data-kelas="VI-B" onclick="selectKelas('VI-B')">VI-B</button>
+            <button class="kelas-btn" data-kelas="VI-C" onclick="selectKelas('VI-C')">VI-C</button>
+          </div>
+        </div>
+
+        <div id="homeWarn" class="warn-box">Isi dulu Nama Lengkap sebelum mulai bermain ya!</div>
+
+        <button class="btn-primary" onclick="startGame()">Mulai Bermain →</button>
+        <button class="btn-yellow" onclick="openLeaderboard()">🏆 Papan Peringkat</button>
+
+        <div class="home-sub-actions">
+          <button class="btn-outline" onclick="openAlbum()">📖 Album Koleksi</button>
+          <button class="btn-outline" onclick="toggleFullscreen()">⛶ Layar Penuh</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenGame" class="screen">
+    <div class="top-status-card">
+      <div class="player-header-row">
+        <div class="avatar-box">🚙</div>
+        <div class="player-meta">
+          <div class="player-name-txt" id="hudName">Alya</div>
+          <div class="player-kelas-line">
+            <span>Kelas:</span>
+            <span class="kelas-chip-pill" id="hudKelas">VI-A</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-box score">
+          <div class="metric-lbl">SKOR</div>
+          <div class="metric-val" id="hudScore">0</div>
+        </div>
+        <div class="metric-box satwa">
+          <div class="metric-lbl">SATWA</div>
+          <div class="metric-val" id="hudProgress">0/10</div>
+        </div>
+        <div class="metric-box waktu" id="hudTimerBox">
+          <div class="metric-lbl">WAKTU</div>
+          <div class="metric-val" id="hudTimer">02:00</div>
+        </div>
+        <button class="sound-square-btn" id="btnMute" onclick="toggleMute()" aria-label="Suara">🔊</button>
+        <button class="rank-pill-btn" onclick="openLeaderboard()">🏆 Rank</button>
+      </div>
+
+      <div class="util-row">
+        <button class="util-sq-btn green" onclick="openTeacherLogin()" title="Mode Edit Guru">🔧</button>
+        <button class="util-sq-btn gray" onclick="goHomeConfirm()" title="Beranda">🏠</button>
+        <button class="util-sq-btn gray" onclick="openAlbum()" title="Album Satwa">📖</button>
+        <button class="util-sq-btn gray" onclick="toggleFullscreen()" title="Layar Penuh">⛶</button>
+        <span class="util-right-hint" id="hudStarText">⭐ 0</span>
+      </div>
+    </div>
+
+    <div class="status-banner-strip" id="statusBanner">Arahkan jip ke kaca pembesar 🔍 untuk menjawab soal IPAS!</div>
+
+    <div class="arena-wrap" id="arenaWrap">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="dpad">
+        <button class="dpad-btn dpad-up" onpointerdown="setDir(0,-1)" aria-label="Atas">▲</button>
+        <button class="dpad-btn dpad-left" onpointerdown="setDir(-1,0)" aria-label="Kiri">◀</button>
+        <button class="dpad-btn dpad-down" onpointerdown="setDir(0,1)" aria-label="Bawah">▼</button>
+        <button class="dpad-btn dpad-right" onpointerdown="setDir(1,0)" aria-label="Kanan">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenAlbum" class="screen">
+    <div class="sub-card">
+      <div class="sub-head">
+        <div>
+          <h2 class="sub-title">Koleksi Satwa</h2>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Klik foto terbuka untuk membaca fakta</div>
+        </div>
+        <span class="album-count" id="albumCount">0/10</span>
+      </div>
+      <div class="album-grid" id="albumGrid"></div>
+      <button class="btn-primary" onclick="showScreen('screenHome')">← Kembali</button>
+    </div>
+  </section>
+
+  <section id="screenLeaderboard" class="screen">
+    <div class="sub-card">
+      <div class="sub-head">
+        <h2 class="sub-title">🏆 Papan Peringkat</h2>
+        <button class="btn-sm" onclick="fetchLeaderboard()">🔄 Refresh</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);" id="lbStatus">Memuat data online dari Firebase...</div>
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="ALL" onclick="filterLB('ALL')">Semua</button>
+        <button class="filter-btn" data-filter="VI-A" onclick="filterLB('VI-A')">VI-A</button>
+        <button class="filter-btn" data-filter="VI-B" onclick="filterLB('VI-B')">VI-B</button>
+        <button class="filter-btn" data-filter="VI-C" onclick="filterLB('VI-C')">VI-C</button>
+      </div>
+      <div class="lb-table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Nama</th><th>Kelas</th><th>Skor</th><th>Benar</th><th>★</th><th>🐾</th></tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+      <button class="btn-primary" onclick="showScreen('screenHome')">← Kembali</button>
+    </div>
+  </section>
+
+  <section id="screenTeacher" class="screen">
+    <div class="sub-card">
+      <div class="sub-head">
+        <h2 class="sub-title">🔧 Mode Edit Guru</h2>
+        <button class="close-x-btn" onclick="showScreen('screenHome')" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="tabs-row">
+        <button class="tab-btn active" data-tab="tabEditSoal" onclick="switchTeacherTab('tabEditSoal', this)">Soal</button>
+        <button class="tab-btn" data-tab="tabEditSatwa" onclick="switchTeacherTab('tabEditSatwa', this)">Satwa</button>
+        <button class="tab-btn" data-tab="tabEditAtur" onclick="switchTeacherTab('tabEditAtur', this)">Atur</button>
+        <button class="tab-btn" data-tab="tabEditReset" onclick="switchTeacherTab('tabEditReset', this)">Reset</button>
+      </div>
+
+      <div id="tabEditSoal" class="teacher-sec active">
+        <div id="editorSoalList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn-outline" onclick="addNewSoalCard()">+ Tambah Soal Baru</button>
+        <button class="btn-primary" onclick="saveAllTeacherChanges()">💾 Simpan Perubahan Soal</button>
+      </div>
+
+      <div id="tabEditSatwa" class="teacher-sec">
+        <div id="editorSatwaList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn-outline" onclick="addNewSatwaCard()">+ Tambah Satwa Baru</button>
+        <button class="btn-primary" onclick="saveAllTeacherChanges()">💾 Simpan Perubahan Satwa</button>
+      </div>
+
+      <div id="tabEditAtur" class="teacher-sec">
+        <div class="editor-card">
+          <div class="form-grid">
+            <div><div class="field-label">Durasi (detik)</div><input id="setDuration" class="input-text" type="number" min="30" max="600"/></div>
+            <div><div class="field-label">Jumlah Soal</div><input id="setQCount" class="input-text" type="number" min="1" max="30"/></div>
+            <div><div class="field-label">Poin Benar</div><input id="setPtsRight" class="input-text" type="number" min="10" max="500"/></div>
+            <div><div class="field-label">Bonus Bintang</div><input id="setPtsStar" class="input-text" type="number" min="1" max="100"/></div>
+            <div><div class="field-label">Penalti Batu (dtk)</div><input id="setPenalty" class="input-text" type="number" min="1" max="30"/></div>
+            <div><div class="field-label">Sandi Guru</div><input id="setPin" class="input-text" type="text"/></div>
+          </div>
+          <div>
+            <div class="field-label">URL Database Firebase</div>
+            <input id="setDbUrl" class="input-text" type="text"/>
+          </div>
+          <button class="btn-primary" onclick="saveAllTeacherChanges()">💾 Simpan Pengaturan</button>
+        </div>
+
+        <div class="editor-card">
+          <div class="editor-num-badge">Hasil Siswa (Peringkat)</div>
+          <button class="btn-sm" onclick="fetchLeaderboard()">🔄 Muat Ulang Data Siswa</button>
+          <div id="teacherScoreList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div id="tabEditReset" class="teacher-sec">
+        <div class="editor-card">
+          <div class="editor-num-badge">Reset Data Permainan</div>
+          <p style="margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.4;">
+            Kembalikan soal &amp; data satwa ke 10 data bawaan buku IPAS kelas VI, atau hapus progres album lokal.
+          </p>
+          <button class="btn-yellow" onclick="resetDefaultContent()">↺ Kembalikan 10 Soal &amp; 10 Satwa Bawaan</button>
+          <button class="btn-sm del" style="padding:10px;" onclick="resetAlbumOnly()">🗑️ Reset Album Koleksi Terbuka</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="modalQuiz" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="quiz-top">
+      <span class="cat-pill" id="quizCat">IPAS</span>
+      <span class="reward-pill" id="quizReward">Benar: +150 &amp; +1 Gerbong</span>
+    </div>
+    <div class="quiz-timer-inline" id="quizTimerInline">⏸️ Waktu dijeda • Sisa: 02:00</div>
+    <h3 class="quiz-q" id="quizQuestion">Pertanyaan...</h3>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="feedback-box" id="quizFeedback"></div>
+    <button class="btn-primary" id="btnAfterQuiz" style="display:none;" onclick="afterQuizAction()">Lihat Kartu Satwa! 🐾</button>
+  </div>
+</div>
+
+<div id="modalAnimal" class="modal-backdrop">
+  <div class="modal-card animal-modal-card">
+    <div class="animal-hero">
+      <span class="animal-tag">SATWA NUSANTARA TERUNGKAP!</span>
+      <span class="timer-paused-note" id="animalTimerBadge">⏸️ Timer Berhenti</span>
+      <div id="animalMedia"></div>
+    </div>
+    <div class="animal-body">
+      <div class="animal-head-row">
+        <div>
+          <h3 class="animal-title" id="animalName">Orangutan</h3>
+          <div class="animal-origin" id="animalOrigin">KALIMANTAN</div>
+        </div>
+        <div class="animal-emoji" id="animalEmoji">🦧</div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title" id="animalIntroTitle">Kenalan dengan Orangutan yuk!</div>
+        <div id="animalIntro">...</div>
+      </div>
+      <div class="info-box fact">
+        <div class="info-box-title">Tahukah Kamu?</div>
+        <div id="animalFact">...</div>
+      </div>
+      <button class="btn-primary" onclick="closeAnimalModal()">Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalResult" class="modal-backdrop">
+  <div class="modal-card result-modal-card">
+    <div class="result-banner" id="resultBanner">
+      <div class="result-badge-pill" id="resultBadgePill">PETUALANGAN SELESAI</div>
+      <div class="result-hero-icon" id="resultHeroIcon">🎉</div>
+      <h2 class="result-heading" id="resultHeading">Yeay, Selamat!</h2>
+      <div class="result-sub-id" id="resultIdentity">Nama • VI-A</div>
+    </div>
+    <div class="result-content">
+      <div class="result-msg-card high-rank" id="resultPraise">
+        Yeay, selamat!! Keren banget, posisimu di peringkat atas! Terus pertahankan prestasi hebatmu ya!
+      </div>
+      <div class="result-grid">
+        <div class="stat-box"><div class="stat-num" id="resScore">0</div><div class="stat-lbl">Total Skor</div></div>
+        <div class="stat-box"><div class="stat-num" id="resCorrect">0</div><div class="stat-lbl">Jawaban Benar</div></div>
+        <div class="stat-box"><div class="stat-num" id="resStars">0</div><div class="stat-lbl">Bintang</div></div>
+        <div class="stat-box"><div class="stat-num" id="resAnimals">0</div><div class="stat-lbl">Satwa Ditemukan</div></div>
+      </div>
+      <div id="saveDbStatus" style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;text-align:center;">Menyimpan ke Papan Peringkat...</div>
+      <button class="btn-yellow" style="margin-bottom:8px;" onclick="openLeaderboard()">🏆 Lihat Papan Peringkat</button>
+      <button class="btn-primary" onclick="showScreen('screenHome'); document.getElementById('modalResult').classList.remove('show');">Main Lagi ↻</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalLogin" class="modal-backdrop">
+  <div class="modal-card">
+    <h3 style="margin:0 0 8px;color:var(--green-dark);">🔐 Masuk Mode Edit Guru</h3>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Masukkan kata sandi guru (bawaan: <b>guru123</b>).</p>
+    <input id="inputTeacherPin" class="input-text" type="password" placeholder="Kata sandi..." style="margin-bottom:10px;"/>
+    <div id="loginWarn" class="warn-box" style="margin-bottom:10px;">Kata sandi salah!</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-outline" onclick="document.getElementById('modalLogin').classList.remove('show')">Batal</button>
+      <button class="btn-primary" onclick="verifyTeacherPin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_DB_URL = "https://game-edukasi-siswa-default-rtdb.asia-southeast1.firebasedatabase.app/";
+const LS_CONFIG = "jsn_config_v6";
+const LS_ALBUM = "jsn_album_v6";
+const LS_LOCAL_LB = "jsn_local_lb_v6";
+
+const DEFAULT_SETTINGS = {
+  duration: 120,
+  questionCount: 10,
+  ptsRight: 150,
+  ptsStar: 10,
+  penaltySec: 5,
+  teacherPin: "guru123",
+  dbUrl: DEFAULT_DB_URL
+};
+
+const DEFAULT_ANIMALS = [
+  { id: 1, name: "Orangutan", origin: "Kalimantan", emoji: "🦧", img: "", introTitle: "Kenalan dengan Orangutan yuk!", intro: "Orangutan adalah hewan yang pandai memanjat pohon. Ia tinggal di hutan Kalimantan dan menghabiskan banyak waktunya di atas pohon.", fact: "Orangutan membantu menumbuhkan pohon-pohon baru lho! Saat memakan buah, bijinya bisa ikut tersebar melalui kotorannya. Biji tersebut kemudian dapat tumbuh menjadi pohon baru. Karena itulah, orangutan dijuluki tukang kebun hutan." },
+  { id: 2, name: "Harimau Sumatra", origin: "Sumatra", emoji: "🐅", img: "", introTitle: "Kenalan dengan Harimau Sumatra yuk!", intro: "Harimau Sumatra adalah harimau yang hidup di Pulau Sumatra. Ukuran tubuhnya lebih kecil dibandingkan jenis harimau lainnya dan bulunya berwarna lebih gelap.", fact: "Setiap harimau Sumatra memiliki pola belang yang berbeda lho! Sama seperti sidik jari manusia, pola belang ini dapat membantu peneliti mengenali satu harimau dengan harimau lainnya." },
+  { id: 3, name: "Owa Jawa", origin: "Jawa", emoji: "🐒", img: "", introTitle: "Kenalan dengan Owa Jawa yuk!", intro: "Owa Jawa adalah hewan sejenis kera yang hidup di hutan Pulau Jawa. Bulunya berwarna abu-abu keperakan dan ia tidak memiliki ekor lho!", fact: "Lengan Owa Jawa lebih panjang daripada kakinya. Lengan panjang ini membantunya berayun dari satu pohon ke pohon lain dengan lincah!" },
+  { id: 4, name: "Komodo", origin: "Nusa Tenggara Timur", emoji: "🦎", img: "", introTitle: "Kenalan dengan Komodo yuk!", intro: "Komodo adalah kadal terbesar di dunia. Hewan ini hidup di beberapa pulau di Nusa Tenggara Timur.", fact: "Komodo memiliki lidah bercabang yang membantunya mengenali bau. Dengan bantuan organ khusus di dalam mulutnya, komodo dapat mengetahui arah datangnya bau mangsa. Keren, ya!" },
+  { id: 5, name: "Jalak Bali", origin: "Bali", emoji: "🕊️", img: "", introTitle: "Kenalan dengan Jalak Bali yuk!", intro: "Jalak Bali adalah burung cantik yang memiliki bulu hampir seluruhnya berwarna putih. Ujung sayap dan ekornya berwarna hitam, serta memiliki jambul panjang di kepalanya.", fact: "Kulit di sekitar mata Jalak Bali berwarna biru lho! Burung ini juga istimewa karena secara alami hanya ditemukan di Pulau Bali." },
+  { id: 6, name: "Bekantan", origin: "Kalimantan", emoji: "🐵", img: "", introTitle: "Kenalan dengan Bekantan yuk!", intro: "Bekantan adalah monyet khas Kalimantan yang mudah dikenali dari hidungnya yang besar dan panjang.", fact: "Bekantan ternyata pandai berenang lho! Jari-jari kakinya memiliki selaput yang membantunya bergerak di air. Bahkan, bekantan mampu menyelam untuk menyeberangi sungai." },
+  { id: 7, name: "Bangau Tongtong", origin: "Rawa Nusantara", emoji: "🦢", img: "", introTitle: "Kenalan dengan Bangau Tongtong yuk!", intro: "Bangau Tongtong adalah burung berukuran besar yang sering ditemukan di daerah rawa dan lahan basah.", fact: "Saat terbang, Bangau Tongtong melipat lehernya ke belakang. Bentuknya jadi terlihat berbeda dari banyak burung bangau lain yang terbang dengan leher lurus!" },
+  { id: 8, name: "Tarsius", origin: "Sulawesi", emoji: "🦉", img: "", introTitle: "Kenalan dengan Tarsius yuk!", intro: "Tarsius adalah primata berukuran kecil yang aktif pada malam hari. Hewan ini dapat ditemukan di Sulawesi.", fact: "Tarsius memiliki mata yang sangat besar, bahkan ukurannya lebih besar daripada otaknya! Tarsius juga bisa mengeluarkan suara ultrasonik, yaitu suara dengan frekuensi sangat tinggi yang tidak dapat didengar oleh telinga manusia." },
+  { id: 9, name: "Maleo", origin: "Sulawesi", emoji: "🐦", img: "", introTitle: "Kenalan dengan Burung Maleo yuk!", intro: "Maleo adalah burung khas Sulawesi. Berbeda dari kebanyakan burung, maleo tidak mengerami telurnya dengan tubuhnya sendiri. Ia mengubur telurnya di dalam pasir atau tanah yang hangat.", fact: "Telur maleo ukurannya sekitar 5–6 kali lebih besar daripada telur ayam lho! Panas matahari atau panas bumi membantu menghangatkan telur hingga menetas. Setelah keluar dari dalam tanah, anak maleo sudah mampu terbang." },
+  { id: 10, name: "Babirusa", origin: "Sulawesi", emoji: "🐗", img: "", introTitle: "Kenalan dengan Babirusa yuk!", intro: "Babirusa adalah hewan liar sejenis babi yang hidup di Sulawesi dan beberapa pulau di sekitarnya. Hewan ini memiliki taring panjang yang melengkung ke atas sehingga terlihat seperti tanduk.", fact: "Taring babirusa jantan memang terlihat kuat dan menyeramkan, tetapi sebenarnya cukup rapuh. Saat bertarung, babirusa jantan bisa berdiri dengan kedua kaki belakang dan saling mendorong menggunakan kaki depan, seperti sedang bertinju!" }
+];
+
+const DEFAULT_QUESTIONS = [
+  { cat: "Sistem Pencernaan", q: "Setelah makanan dikunyah di mulut, saluran yang mendorong makanan menuju lambung adalah apa?", opts: ["Kerongkongan", "Trakea", "Bronkus", "Alveoli"], ans: 0, exp: "Kerongkongan menghubungkan mulut dengan lambung dalam urutan organ pencernaan." },
+  { cat: "Sistem Pencernaan", q: "Di dalam sistem pencernaan manusia, penyerapan sari-sari makanan berlangsung di usus halus. Pernyataan ini Benar atau Salah?", opts: ["Benar", "Salah", "-", "-"], ans: 0, exp: "Setelah diolah di lambung, sari makanan diserap di usus halus sebelum sisa makanan menuju usus besar." },
+  { cat: "Kesehatan & Gizi", q: "Saat memeriksa kandungan GGL pada kemasan jajanan, GGL berarti apa?", opts: ["Gula, Garam, Lemak", "Gizi, Gerak, Lari", "Gandum, Gas, Larutan", "Garam, Getah, Logam"], ans: 0, exp: "Membatasi asupan gula, garam, dan lemak membantu menjaga kesehatan tubuh serta mengurangi risiko gangguan kesehatan." },
+  { cat: "Gangguan Pencernaan", q: "Gangguan pencernaan yang ditandai buang air besar encer lebih sering dari biasanya disebut apa?", opts: ["Diare", "Maag", "Sembelit", "Asma"], ans: 0, exp: "Diare dapat dicegah dengan menjaga kebersihan makanan dan mencuci tangan." },
+  { cat: "Sistem Pernapasan", q: "Bagian kecil di ujung saluran paru-paru tempat pertukaran oksigen dan karbon dioksida disebut apa?", opts: ["Alveoli", "Lambung", "Kerongkongan", "Usus besar"], ans: 0, exp: "Udara mengalir dari hidung, laring, trakea, bronkus, dan bronkiolus hingga alveoli, tempat pertukaran gas." },
+  { cat: "Sistem Pernapasan", q: "Asma, pneumonia, dan tuberkulosis termasuk contoh penyakit yang menyerang organ pernapasan. Benar atau Salah?", opts: ["Benar", "Salah", "-", "-"], ans: 0, exp: "Ketiganya mengganggu saluran dan jaringan pernapasan sehingga perlu dicegah." },
+  { cat: "Sistem Pernapasan", q: "Otot berbentuk kubah di bawah paru-paru yang ikut bergerak saat bernapas adalah apa?", opts: ["Diafragma", "Usus halus", "Rektum", "Laring"], ans: 0, exp: "Diafragma membantu memperbesar dan mengecilkan rongga dada ketika bernapas." },
+  { cat: "Sejarah Nusantara", q: "Program Politik Etis terdiri atas irigasi, emigrasi, dan satu bidang lagi, yaitu apa?", opts: ["Edukasi atau pendidikan", "Pertambangan", "Perdagangan luar negeri", "Pelayaran niaga"], ans: 0, exp: "Tiga program Politik Etis meliputi irigasi, edukasi, dan emigrasi." },
+  { cat: "Tokoh Pahlawan", q: "Pangeran Antasari dan Ki Hadjar Dewantara termasuk tokoh pahlawan nasional Indonesia. Benar atau Salah?", opts: ["Benar", "Salah", "-", "-"], ans: 0, exp: "Keduanya pahlawan nasional yang dipelajari bersama Pattimura, Sam Ratulangi, H. R. Rasuna Said, dan Silas Papare." },
+  { cat: "Tokoh Pahlawan", q: "Pahlawan nasional asal Papua yang dipelajari pada materi Jejak Sang Pahlawan adalah siapa?", opts: ["Silas Papare", "Pattimura", "Pangeran Antasari", "Sam Ratulangi"], ans: 0, exp: "Silas Papare adalah pahlawan nasional dari Papua yang berjuang mempertahankan persatuan Indonesia." }
+];
+
+const PRAISE_CORRECT = [
+  "Masyaallah, anak hebat! Jawabanmu tepat sekali!",
+  "Luar biasa! Kamu berhasil menemukan jejak satwa Nusantara!",
+  "Hebat sekali! Teruskan semangat belajarmu ya!",
+  "Mantap! Jawabanmu benar dan menambah wawasan IPAS!"
+];
+const PRAISE_WRONG = [
+  "Belum tepat, tidak apa-apa! Ayo semangat coba lagi di tantangan berikutnya!",
+  "Hampir benar! Tetap semangat ya, kamu pasti bisa!",
+  "Jangan menyerah, anak hebat! Baca penjelasannya supaya makin paham!"
+];
+
+let config = loadConfig();
+let unlockedAlbum = JSON.parse(localStorage.getItem(LS_ALBUM) || "[]");
+let selectedKelas = "VI-A";
+let playerName = "";
+let soundMuted = false;
+let audioCtx = null;
+let lbData = [];
+let lbFilter = "ALL";
+
+function loadConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_CONFIG));
+    if (saved && saved.settings) {
+      return {
+        settings: Object.assign({}, DEFAULT_SETTINGS, saved.settings),
+        questions: (saved.questions && saved.questions.length) ? saved.questions : DEFAULT_QUESTIONS.map(x => ({...x, opts:[...x.opts]})),
+        animals: (saved.animals && saved.animals.length) ? saved.animals : DEFAULT_ANIMALS.map(x => ({...x}))
+      };
+    }
+  } catch (e) {}
+  return {
+    settings: { ...DEFAULT_SETTINGS },
+    questions: DEFAULT_QUESTIONS.map(x => ({...x, opts:[...x.opts]})),
+    animals: DEFAULT_ANIMALS.map(x => ({...x}))
+  };
+}
+function persistConfig() {
+  localStorage.setItem(LS_CONFIG, JSON.stringify(config));
+  updateHomeGuideNumbers();
+}
+function updateHomeGuideNumbers() {
+  document.getElementById("lblGuidePts").textContent = `+${config.settings.ptsRight} poin`;
+  document.getElementById("lblGuideStar").textContent = `+${config.settings.ptsStar} poin`;
+  document.getElementById("lblGuidePen").textContent = `${config.settings.penaltySec} detik`;
+}
+updateHomeGuideNumbers();
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function playBeep(freq, dur, type = "sine", vol = 0.08) {
+  if (soundMuted || !audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function soundTick() { playBeep(880, 0.055, "square", 0.03); }
+function soundCorrect() {
+  playBeep(523.25, 0.12, "triangle", 0.12);
+  setTimeout(() => playBeep(659.25, 0.12, "triangle", 0.12), 100);
+  setTimeout(() => playBeep(783.99, 0.24, "triangle", 0.14), 200);
+}
+function soundWrong() {
+  playBeep(260, 0.18, "sawtooth", 0.09);
+  setTimeout(() => playBeep(195, 0.26, "sawtooth", 0.09), 150);
+}
+function toggleMute() {
+  soundMuted = !soundMuted;
+  document.getElementById("btnMute").textContent = soundMuted ? "🔇" : "🔊";
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) {
+    stopAllLoops();
+    closeAllModals();
+    showScreen("screenHome");
+  }
+});
+function closeAllModals() {
+  document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("show"));
+}
+function selectKelas(k) {
+  selectedKelas = k;
+  document.querySelectorAll(".kelas-btn").forEach(b => b.classList.toggle("active", b.dataset.kelas === k));
+}
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } else {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+}
+function goHomeConfirm() {
+  stopAllLoops();
+  closeAllModals();
+  showScreen("screenHome");
+}
+
+const GRID_COLS = 16;
+const GRID_ROWS = 12;
+let cellSize = 24;
+let canvas, ctx;
+
+let gameRunning = false;
+let gamePausedForQuiz = false;
+let moveInterval = null;
+let timerInterval = null;
+let bannerTimeout = null;
+
+let timeLeft = 120;
+let score = 0;
+let correctCount = 0;
+let starCount = 0;
+let foundAnimalsSession = [];
+let questionPool = [];
+let currentQuestion = null;
+let lastAnimalUnlocked = null;
+
+let head = { x: 1, y: 6 };
+let dir = { x: 1, y: 0 };
+let nextDir = { x: 1, y: 0 };
+let tail = [];
+let bumpedRock = false;
+
+let rocks = [];
+let magnifier = null;
+let starItem = null;
+
+function stopAllLoops() {
+  gameRunning = false;
+  gamePausedForQuiz = false;
+  if (moveInterval) { clearInterval(moveInterval); moveInterval = null; }
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function setStatusBanner(msg, isAlert = false, autoResetMs = 0) {
+  const el = document.getElementById("statusBanner");
+  el.textContent = msg;
+  el.classList.toggle("alert", isAlert);
+  if (bannerTimeout) { clearTimeout(bannerTimeout); bannerTimeout = null; }
+  if (autoResetMs > 0) {
+    bannerTimeout = setTimeout(() => {
+      el.textContent = "Arahkan jip ke kaca pembesar 🔍 untuk menjawab soal IPAS!";
+      el.classList.remove("alert");
+    }, autoResetMs);
+  }
+}
+
+function buildRocks() {
+  rocks = [
+    {x: 6, y: 1}, {x: 6, y: 2}, {x: 6, y: 3}, {x: 7, y: 3},
+    {x: 9, y: 2}, {x: 10, y: 2}, {x: 11, y: 2},
+    {x: 2, y: 3}, {x: 3, y: 3},
+    {x: 12, y: 5}, {x: 13, y: 5},
+    {x: 3, y: 8}, {x: 4, y: 8}, {x: 4, y: 9},
+    {x: 9, y: 8}, {x: 9, y: 9}, {x: 10, y: 9},
+    {x: 13, y: 9}
+  ];
+}
+
+function isOccupied(x, y) {
+  if (head.x === x && head.y === y) return true;
+  if (tail.some(t => t.x === x && t.y === y)) return true;
+  if (rocks.some(r => r.x === x && r.y === y)) return true;
+  if (magnifier && magnifier.x === x && magnifier.y === y) return true;
+  if (starItem && starItem.x === x && starItem.y === y) return true;
+  return false;
+}
+
+function getRandomFreeCell() {
+  const free = [];
+  for (let y = 0; y < GRID_ROWS; y++) {
+    for (let x = 0; x < GRID_COLS; x++) {
+      if (!isOccupied(x, y)) free.push({x, y});
+    }
+  }
+  return free.length ? free[Math.floor(Math.random() * free.length)] : {x: 1, y: 1};
+}
+
+function spawnMagnifier() {
+  if (correctCount >= config.settings.questionCount) { magnifier = null; return; }
+  magnifier = getRandomFreeCell();
+}
+function spawnStar() { starItem = getRandomFreeCell(); }
+
+function resizeCanvas() {
+  const wrap = document.getElementById("arenaWrap");
+  if (!wrap) return;
+  const maxW = Math.max(220, wrap.clientWidth - 10);
+  const maxH = Math.max(170, wrap.clientHeight - 10);
+  cellSize = Math.floor(Math.min(maxW / GRID_COLS, maxH / GRID_ROWS));
+  canvas = document.getElementById("gameCanvas");
+  canvas.width = GRID_COLS * cellSize;
+  canvas.height = GRID_ROWS * cellSize;
+  ctx = canvas.getContext("2d");
+  drawGame();
+}
+window.addEventListener("resize", () => {
+  if (gameRunning || document.getElementById("screenGame").classList.contains("active")) resizeCanvas();
+});
+
+function startGame() {
+  const nameInput = document.getElementById("inputName").value.trim();
+  const warn = document.getElementById("homeWarn");
+  if (!nameInput) { warn.classList.add("show"); return; }
+  warn.classList.remove("show");
+  playerName = nameInput;
+
+  ensureAudio();
+  stopAllLoops();
+  closeAllModals();
+
+  timeLeft = Number(config.settings.duration) || 120;
+  score = 0;
+  correctCount = 0;
+  starCount = 0;
+  foundAnimalsSession = [];
+  bumpedRock = false;
+
+  head = { x: 1, y: 6 };
+  dir = { x: 1, y: 0 };
+  nextDir = { x: 1, y: 0 };
+  tail = [];
+
+  buildRocks();
+  questionPool = config.questions.slice(0, config.settings.questionCount).map(q => ({...q})).reverse();
+  magnifier = null;
+  starItem = null;
+  spawnMagnifier();
+  spawnStar();
+
+  document.getElementById("hudName").textContent = playerName;
+  document.getElementById("hudKelas").textContent = selectedKelas;
+  setStatusBanner("Arahkan jip ke kaca pembesar 🔍 untuk menjawab soal IPAS!", false);
+
+  showScreen("screenGame");
+  setTimeout(resizeCanvas, 30);
+  updateHUD();
+
+  gameRunning = true;
+  gamePausedForQuiz = false;
+
+  moveInterval = setInterval(gameStep, 230);
+  timerInterval = setInterval(() => {
+    if (!gameRunning || gamePausedForQuiz) return;
+    timeLeft--;
+    soundTick();
+    updateHUD();
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      endGame("timeout");
+    }
+  }, 1000);
+}
+
+function setDir(dx, dy) {
+  if (!gameRunning || gamePausedForQuiz) return;
+  if (tail.length > 0 && dir.x === -dx && dir.y === -dy) return;
+  nextDir = { x: dx, y: dy };
+  bumpedRock = false;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","w","a","s","d","W","A","S","D"].includes(e.key)) {
+    if (document.getElementById("screenGame").classList.contains("active")) e.preventDefault();
+  }
+  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") setDir(0, -1);
+  if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") setDir(0, 1);
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setDir(-1, 0);
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setDir(1, 0);
+});
+
+let touchStartX = 0, touchStartY = 0;
+document.getElementById("arenaWrap").addEventListener("touchstart", (e) => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+document.getElementById("arenaWrap").addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+  if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+  else setDir(0, dy > 0 ? 1 : -1);
+}, { passive: true });
+
+function triggerBumpEffect() {
+  const frame = document.getElementById("canvasFrame");
+  frame.classList.remove("shake");
+  void frame.offsetWidth;
+  frame.classList.add("shake");
+  setStatusBanner(`Awas batu rintangan! Waktu berkurang ${config.settings.penaltySec} detik — ganti arah!`, true, 1600);
+}
+
+function gameStep() {
+  if (!gameRunning || gamePausedForQuiz) return;
+
+  dir = { ...nextDir };
+  let nx = (head.x + dir.x + GRID_COLS) % GRID_COLS;
+  let ny = (head.y + dir.y + GRID_ROWS) % GRID_ROWS;
+
+  if (rocks.some(r => r.x === nx && r.y === ny)) {
+    if (!bumpedRock) {
+      bumpedRock = true;
+      timeLeft = Math.max(0, timeLeft - Number(config.settings.penaltySec));
+      updateHUD();
+      triggerBumpEffect();
+      if (timeLeft <= 0) endGame("timeout");
+    }
+    return;
+  }
+
+  bumpedRock = false;
+
+  if (tail.length > 0) {
+    for (let i = tail.length - 1; i > 0; i--) {
+      tail[i].x = tail[i - 1].x;
+      tail[i].y = tail[i - 1].y;
+    }
+    tail[0].x = head.x;
+    tail[0].y = head.y;
+  }
+
+  head.x = nx;
+  head.y = ny;
+
+  if (starItem && head.x === starItem.x && head.y === starItem.y) {
+    score += Number(config.settings.ptsStar);
+    starCount++;
+    starItem = null;
+    updateHUD();
+    spawnStar();
+  }
+
+  if (magnifier && head.x === magnifier.x && head.y === magnifier.y) {
+    magnifier = null;
+    openQuizModal();
+  }
+
+  drawGame();
+}
+
+function updateHUD() {
+  const tBox = document.getElementById("hudTimerBox");
+  document.getElementById("hudTimer").textContent = formatMMSS(timeLeft);
+  tBox.classList.toggle("low", timeLeft <= 15);
+  document.getElementById("hudScore").textContent = score;
+  document.getElementById("hudProgress").textContent = `${correctCount}/${config.settings.questionCount}`;
+  document.getElementById("hudStarText").textContent = `⭐ ${starCount}`;
+}
+
+function drawRockTile(x, y, s) {
+  const pad = 1;
+  const rx = x + pad, ry = y + pad, rs = s - pad * 2;
+  ctx.fillStyle = "#5f666c";
+  ctx.fillRect(rx, ry, rs, rs);
+  ctx.strokeStyle = "#e6eaed";
+  ctx.lineWidth = Math.max(1.2, s * 0.07);
+  ctx.beginPath();
+  ctx.moveTo(rx + rs * 0.15, ry + rs * 0.25);
+  ctx.lineTo(rx + rs * 0.48, ry + rs * 0.18);
+  ctx.lineTo(rx + rs * 0.62, ry + rs * 0.5);
+  ctx.lineTo(rx + rs * 0.22, ry + rs * 0.58);
+  ctx.closePath();
+  ctx.moveTo(rx + rs * 0.62, ry + rs * 0.5);
+  ctx.lineTo(rx + rs * 0.88, ry + rs * 0.38);
+  ctx.moveTo(rx + rs * 0.45, ry + rs * 0.56);
+  ctx.lineTo(rx + rs * 0.58, ry + rs * 0.88);
+  ctx.moveTo(rx + rs * 0.12, ry + rs * 0.78);
+  ctx.lineTo(rx + rs * 0.38, ry + rs * 0.75);
+  ctx.stroke();
+  ctx.strokeStyle = "#3f4448";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(rx, ry, rs, rs);
+}
+
+function drawGame() {
+  if (!ctx) return;
+  const s = cellSize;
+
+  for (let y = 0; y < GRID_ROWS; y++) {
+    for (let x = 0; x < GRID_COLS; x++) {
+      ctx.fillStyle = (x + y) % 2 === 0 ? "#8fd182" : "#7ec471";
+      ctx.fillRect(x * s, y * s, s, s);
+    }
+  }
+
+  rocks.forEach(r => drawRockTile(r.x * s, r.y * s, s));
+
+  if (starItem) {
+    ctx.font = `${Math.floor(s * 0.78)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⭐", (starItem.x + 0.5) * s, (starItem.y + 0.52) * s);
+  }
+
+  if (magnifier) {
+    ctx.font = `${Math.floor(s * 0.8)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🔍", (magnifier.x + 0.5) * s, (magnifier.y + 0.52) * s);
+  }
+
+  const pulse = 0.92 + 0.08 * Math.sin(Date.now() / 180);
+  tail.forEach(seg => {
+    const cx = (seg.x + 0.5) * s;
+    const cy = (seg.y + 0.5) * s;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = "#fff8dc";
+    ctx.strokeStyle = "#1b5e3a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `${Math.floor(s * 0.56)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(seg.emoji || "🐾", 0, 1);
+    ctx.restore();
+  });
+
+  const hx = (head.x + 0.5) * s;
+  const hy = (head.y + 0.5) * s;
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.fillStyle = "#ff9f1a";
+  ctx.strokeStyle = "#5d3a00";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-s * 0.44, -s * 0.36, s * 0.88, s * 0.72, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ffeaa7";
+  ctx.fillRect(-s * 0.16, -s * 0.24, s * 0.34, s * 0.48);
+  ctx.fillStyle = "#fff59d";
+  if (dir.x === 1) ctx.fillRect(s * 0.34, -s * 0.24, s * 0.1, s * 0.16);
+  ctx.restore();
+}
+
+function openQuizModal() {
+  gamePausedForQuiz = true;
+  if (questionPool.length === 0) questionPool = shuffleArray(config.questions.map(q => ({...q})));
+  currentQuestion = questionPool.pop();
+
+  document.getElementById("quizCat").textContent = currentQuestion.cat || "IPAS";
+  document.getElementById("quizReward").textContent = `Benar: +${config.settings.ptsRight} & +1 Gerbong`;
+  document.getElementById("quizTimerInline").textContent = `⏸️ Waktu dijeda • Sisa: ${formatMMSS(timeLeft)}`;
+  document.getElementById("quizQuestion").textContent = currentQuestion.q;
+
+  const optsWrap = document.getElementById("quizOptions");
+  optsWrap.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  currentQuestion.opts.forEach((optText, idx) => {
+    if (!optText || optText === "-") return;
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    b.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+    b.onclick = () => answerQuiz(idx, b);
+    optsWrap.appendChild(b);
+  });
+
+  const fb = document.getElementById("quizFeedback");
+  fb.className = "feedback-box";
+  fb.textContent = "";
+  document.getElementById("btnAfterQuiz").style.display = "none";
+  document.getElementById("modalQuiz").classList.add("show");
+}
+
+function answerQuiz(chosenIdx, btnEl) {
+  const btns = document.querySelectorAll("#quizOptions .opt-btn");
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById("quizFeedback");
+  const afterBtn = document.getElementById("btnAfterQuiz");
+  const isRight = chosenIdx === currentQuestion.ans;
+
+  if (isRight) {
+    btnEl.classList.add("correct");
+    soundCorrect();
+    score += Number(config.settings.ptsRight);
+    correctCount++;
+
+    const animal = config.animals[(correctCount - 1) % config.animals.length];
+    lastAnimalUnlocked = animal;
+    foundAnimalsSession.push(animal);
+    if (!unlockedAlbum.includes(animal.id)) {
+      unlockedAlbum.push(animal.id);
+      localStorage.setItem(LS_ALBUM, JSON.stringify(unlockedAlbum));
+    }
+    tail.push({ x: head.x, y: head.y, emoji: animal.emoji });
+
+    const praise = PRAISE_CORRECT[Math.floor(Math.random() * PRAISE_CORRECT.length)];
+    fb.className = "feedback-box show ok";
+    fb.innerHTML = `✅ ${praise}<br/>+${config.settings.ptsRight} Poin &amp; +1 Gerbong Satwa!<br/><small>${escapeHtml(currentQuestion.exp || "")}</small>`;
+    afterBtn.textContent = "Lihat Kartu Satwa! 🐾";
+    afterBtn.style.display = "block";
+    afterBtn.dataset.mode = "animal";
+  } else {
+    btnEl.classList.add("wrong");
+    btns.forEach(b => {
+      if (b.textContent.trim().startsWith(["A","B","C","D"][currentQuestion.ans])) b.classList.add("correct");
+    });
+    soundWrong();
+    const enc = PRAISE_WRONG[Math.floor(Math.random() * PRAISE_WRONG.length)];
+    const keyLetter = ["A","B","C","D"][currentQuestion.ans] || "";
+    const keyText = currentQuestion.opts[currentQuestion.ans] || "";
+    fb.className = "feedback-box show no";
+    fb.innerHTML = `💪 ${enc}<br/><b>Jawaban tepat: ${keyLetter}. ${escapeHtml(keyText)}</b><br/><small>${escapeHtml(currentQuestion.exp || "")}</small>`;
+    afterBtn.textContent = "Lanjutkan Petualangan";
+    afterBtn.style.display = "block";
+    afterBtn.dataset.mode = "continue";
+    lastAnimalUnlocked = null;
+  }
+  updateHUD();
+}
+
+function afterQuizAction() {
+  const mode = document.getElementById("btnAfterQuiz").dataset.mode;
+  document.getElementById("modalQuiz").classList.remove("show");
+  if (mode === "animal" && lastAnimalUnlocked) showAnimalCard(lastAnimalUnlocked, true);
+  else resumeAfterQuiz();
+}
+
+function showAnimalCard(animal, isGameplay) {
+  if (isGameplay) gamePausedForQuiz = true;
+  document.getElementById("animalTimerBadge").style.display = isGameplay ? "inline-block" : "none";
+  document.getElementById("animalTimerBadge").textContent = `⏸️ Timer Berhenti (${formatMMSS(timeLeft)})`;
+
+  document.getElementById("animalName").textContent = animal.name;
+  document.getElementById("animalOrigin").textContent = animal.origin;
+  document.getElementById("animalEmoji").textContent = animal.emoji || "🐾";
+  document.getElementById("animalIntroTitle").textContent = animal.introTitle || `Kenalan dengan ${animal.name} yuk!`;
+  document.getElementById("animalIntro").textContent = animal.intro;
+  document.getElementById("animalFact").textContent = animal.fact;
+
+  const media = document.getElementById("animalMedia");
+  media.innerHTML = animal.img
+    ? `<div class="animal-photo-frame"><img class="animal-photo" src="${animal.img}" alt="${escapeAttr(animal.name)}"/></div>`
+    : `<div class="animal-name-big">${escapeHtml(animal.name)}</div>`;
+
+  const m = document.getElementById("modalAnimal");
+  m.dataset.gameplay = isGameplay ? "1" : "0";
+  m.classList.add("show");
+}
+
+function closeAnimalModal() {
+  const m = document.getElementById("modalAnimal");
+  m.classList.remove("show");
+  if (m.dataset.gameplay === "1") resumeAfterQuiz();
+}
+
+function resumeAfterQuiz() {
+  gamePausedForQuiz = false;
+  if (correctCount >= config.settings.questionCount) endGame("completed");
+  else if (timeLeft <= 0) endGame("timeout");
+  else { spawnMagnifier(); drawGame(); }
+}
+
+function computeEstimatedRank(currentScore, currentTs) {
+  const combined = lbData.concat([{ name: playerName, kelas: selectedKelas, score: currentScore, ts: currentTs }]);
+  combined.sort((a, b) => (b.score || 0) - (a.score || 0));
+  const idx = combined.findIndex(item => item.ts === currentTs && item.name === playerName);
+  return {
+    rank: idx >= 0 ? idx + 1 : 1,
+    total: combined.length
+  };
+}
+
+function applyResultPresentation(reason, rankInfo) {
+  const banner = document.getElementById("resultBanner");
+  const badge = document.getElementById("resultBadgePill");
+  const icon = document.getElementById("resultHeroIcon");
+  const heading = document.getElementById("resultHeading");
+  const msgCard = document.getElementById("resultPraise");
+
+  banner.classList.remove("high-rank", "low-rank", "time-out");
+  msgCard.classList.remove("high-rank", "low-rank", "time-out");
+
+  const isHighRank = rankInfo.rank <= 3;
+  const totalQ = Number(config.settings.questionCount) || 10;
+  const elapsed = Math.max(0, (Number(config.settings.duration) || 120) - timeLeft);
+  const pacePerQ = correctCount > 0 ? (elapsed / correctCount) : 999;
+
+  if (reason === "timeout") {
+    banner.classList.add("time-out");
+    msgCard.classList.add("time-out");
+    badge.textContent = "WAKTU HABIS • PERKIRAAN PERINGKAT #" + rankInfo.rank;
+    icon.textContent = "⏳";
+    heading.textContent = "Waktu Sudah Habis!";
+    if (correctCount === 0) {
+      msgCard.textContent = "Waktunya sudah habis, jangan berkecil hati ya! Yuk coba lagi dan arahkan jip lebih gesit ke kaca pembesar supaya sempat menjawab banyak soal!";
+    } else {
+      msgCard.textContent = `Waktunya habis saat kamu sudah menjawab ${correctCount}/${totalQ} soal! Semangat ya—latih kecepatan mengemudi dan menjawab biar waktunya cukup sampai akhir!`;
+    }
+    return;
+  }
+
+  if (isHighRank) {
+    banner.classList.add("high-rank");
+    msgCard.classList.add("high-rank");
+    badge.textContent = `PERINGKAT #${rankInfo.rank} DARI ${rankInfo.total}`;
+    icon.textContent = rankInfo.rank === 1 ? "👑" : "🎉";
+    heading.textContent = "Yeay, Selamat!";
+    const speedNote = pacePerQ <= 12 ? " Gerak dan jawabanmu juga gesit banget!" : "";
+    msgCard.textContent = `Yeay, selamat!! Keren banget, kamu masuk Peringkat #${rankInfo.rank} dengan ${score} poin!${speedNote} Terus pertahankan semangat belajarmu ya!`;
+  } else {
+    banner.classList.add("low-rank");
+    msgCard.classList.add("low-rank");
+    badge.textContent = `PERINGKAT #${rankInfo.rank} DARI ${rankInfo.total}`;
+    icon.textContent = "🚀";
+    heading.textContent = "Tetap Semangat!";
+    if (pacePerQ > 14 && correctCount > 0) {
+      msgCard.textContent = `Ayo semangat! Posisimu saat ini di Peringkat #${rankInfo.rank}. Coba main lagi dengan langkah yang lebih cepat dan tepat supaya waktumu makin hemat dan skor melesat!`;
+    } else {
+      msgCard.textContent = `Ayo semangat, kamu sudah berani mencoba sampai selesai! Posisimu di Peringkat #${rankInfo.rank}—yuk ulangi lagi untuk mengejar peringkat atas!`;
+    }
+  }
+}
+
+function endGame(reason = "completed") {
+  stopAllLoops();
+  closeAllModals();
+
+  const ts = Date.now();
+  const rankInfo = computeEstimatedRank(score, ts);
+
+  document.getElementById("resultIdentity").textContent = `${playerName} • ${selectedKelas}`;
+  document.getElementById("resScore").textContent = score;
+  document.getElementById("resCorrect").textContent = correctCount;
+  document.getElementById("resStars").textContent = starCount;
+  document.getElementById("resAnimals").textContent = foundAnimalsSession.length;
+
+  applyResultPresentation(reason, rankInfo);
+
+  const record = {
+    name: playerName, kelas: selectedKelas, score, correct: correctCount,
+    stars: starCount, animals: foundAnimalsSession.length, ts
+  };
+
+  saveLocalLB(record);
+  saveToFirebase(record);
+  document.getElementById("modalResult").classList.add("show");
+}
+
+function getFirebaseLeaderboardUrl() {
+  let base = (config.settings.dbUrl || DEFAULT_DB_URL).trim();
+  if (!base.endsWith("/")) base += "/";
+  return `${base}leaderboard.json`;
+}
+function saveLocalLB(rec) {
+  const arr = JSON.parse(localStorage.getItem(LS_LOCAL_LB) || "[]");
+  arr.push(rec);
+  localStorage.setItem(LS_LOCAL_LB, JSON.stringify(arr));
+}
+async function saveToFirebase(rec) {
+  const status = document.getElementById("saveDbStatus");
+  status.textContent = "Menyimpan skor ke Firebase...";
+  try {
+    const res = await fetch(getFirebaseLeaderboardUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(rec)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    status.textContent = "✅ Skor tersimpan online di Papan Peringkat!";
+    fetchLeaderboard();
+  } catch (e) {
+    status.textContent = "⚠️ Tersimpan lokal (cek Rules Firebase jika belum muncul online).";
+  }
+}
+
+function openLeaderboard() {
+  stopAllLoops();
+  closeAllModals();
+  showScreen("screenLeaderboard");
+  fetchLeaderboard();
+}
+async function fetchLeaderboard() {
+  const st = document.getElementById("lbStatus");
+  if (st) st.textContent = "Mengambil data peringkat online...";
+  try {
+    const res = await fetch(getFirebaseLeaderboardUrl());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    const list = [];
+    if (json && typeof json === "object") {
+      Object.values(json).forEach(item => { if (item && item.name) list.push(item); });
+    }
+    lbData = list;
+    if (st) st.textContent = `✅ Terhubung ke Firebase (${list.length} skor tercatat).`;
+  } catch (e) {
+    lbData = JSON.parse(localStorage.getItem(LS_LOCAL_LB) || "[]");
+    if (st) st.textContent = "Menampilkan data lokal (offline / akses Firebase ditolak).";
+  }
+  renderLB();
+  renderTeacherScores();
+}
+function filterLB(k) {
+  lbFilter = k;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === k));
+  renderLB();
+}
+function renderLB() {
+  const body = document.getElementById("lbBody");
+  if (!body) return;
+  let rows = lbData.slice();
+  if (lbFilter !== "ALL") rows = rows.filter(r => r.kelas === lbFilter);
+  rows.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6c8075;padding:16px;">Belum ada data skor.</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map((r, i) => {
+    const cls = i === 0 ? "rank-1" : i === 1 ? "rank-2" : i === 2 ? "rank-3" : "";
+    return `<tr>
+      <td><span class="rank-badge ${cls}">${i + 1}</span></td>
+      <td><b>${escapeHtml(r.name)}</b></td>
+      <td>${escapeHtml(r.kelas)}</td>
+      <td><b>${r.score || 0}</b></td>
+      <td>${r.correct || 0}</td>
+      <td>${r.stars || 0}</td>
+      <td>${r.animals || 0}</td>
+    </tr>`;
+  }).join("");
+}
+
+function openAlbum() {
+  stopAllLoops();
+  closeAllModals();
+  showScreen("screenAlbum");
+  const grid = document.getElementById("albumGrid");
+  const total = config.animals.length;
+  document.getElementById("albumCount").textContent = `${unlockedAlbum.length}/${total}`;
+  grid.innerHTML = "";
+
+  config.animals.forEach((a, i) => {
+    const isOpen = unlockedAlbum.includes(a.id);
+    const card = document.createElement("div");
+    card.className = "album-item" + (isOpen ? " unlocked" : "");
+    card.innerHTML = `
+      <span class="album-num">${i + 1}</span>
+      ${isOpen ? `<span class="album-check">✓</span>` : ""}
+      <div class="album-thumb">${isOpen ? (a.img ? `<img src="${a.img}" alt="${escapeAttr(a.name)}"/>` : a.emoji) : "?"}</div>
+      <div class="album-label">${isOpen ? escapeHtml(a.name) : "Terkunci"}</div>
+    `;
+    if (isOpen) card.onclick = () => showAnimalCard(a, false);
+    grid.appendChild(card);
+  });
+}
+
+function openTeacherLogin() {
+  stopAllLoops();
+  document.getElementById("inputTeacherPin").value = "";
+  document.getElementById("loginWarn").classList.remove("show");
+  document.getElementById("modalLogin").classList.add("show");
+}
+function verifyTeacherPin() {
+  if (document.getElementById("inputTeacherPin").value === config.settings.teacherPin) {
+    document.getElementById("modalLogin").classList.remove("show");
+    renderTeacherEditors();
+    showScreen("screenTeacher");
+  } else {
+    document.getElementById("loginWarn").classList.add("show");
+  }
+}
+function switchTeacherTab(id, btn) {
+  document.querySelectorAll(".teacher-sec").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  if (id === "tabEditAtur") fetchLeaderboard();
+}
+
+function renderTeacherEditors() {
+  document.getElementById("setDuration").value = config.settings.duration;
+  document.getElementById("setQCount").value = config.settings.questionCount;
+  document.getElementById("setPtsRight").value = config.settings.ptsRight;
+  document.getElementById("setPtsStar").value = config.settings.ptsStar;
+  document.getElementById("setPenalty").value = config.settings.penaltySec;
+  document.getElementById("setPin").value = config.settings.teacherPin;
+  document.getElementById("setDbUrl").value = config.settings.dbUrl || DEFAULT_DB_URL;
+
+  const qList = document.getElementById("editorSoalList");
+  qList.innerHTML = config.questions.map((q, idx) => `
+    <div class="editor-card" data-q-idx="${idx}">
+      <div class="editor-card-head">
+        <span class="editor-num-badge">Soal #${idx + 1}</span>
+        <button class="btn-sm del" onclick="removeSoalCard(${idx})">Hapus</button>
+      </div>
+      <input class="input-text q-cat-in" value="${escapeAttr(q.cat || '')}" placeholder="Kategori / Topik"/>
+      <textarea class="input-area q-text-in" placeholder="Tulis pertanyaan...">${escapeHtml(q.q || '')}</textarea>
+      <div class="opts-2x2">
+        <input class="input-text q-opt0-in" value="${escapeAttr(q.opts?.[0] || '')}" placeholder="Pilihan A"/>
+        <input class="input-text q-opt1-in" value="${escapeAttr(q.opts?.[1] || '')}" placeholder="Pilihan B"/>
+        <input class="input-text q-opt2-in" value="${escapeAttr(q.opts?.[2] || '')}" placeholder="Pilihan C"/>
+        <input class="input-text q-opt3-in" value="${escapeAttr(q.opts?.[3] || '')}" placeholder="Pilihan D"/>
+      </div>
+      <div class="ans-row">
+        <span>Jawaban benar:</span>
+        <select class="q-ans-in">
+          <option value="0" ${q.ans === 0 ? "selected" : ""}>A (0)</option>
+          <option value="1" ${q.ans === 1 ? "selected" : ""}>B (1)</option>
+          <option value="2" ${q.ans === 2 ? "selected" : ""}>C (2)</option>
+          <option value="3" ${q.ans === 3 ? "selected" : ""}>D (3)</option>
+        </select>
+      </div>
+      <textarea class="input-area q-exp-in" placeholder="Penjelasan jika salah...">${escapeHtml(q.exp || '')}</textarea>
+    </div>
+  `).join("");
+
+  const aList = document.getElementById("editorSatwaList");
+  aList.innerHTML = config.animals.map((a, idx) => `
+    <div class="editor-card" data-a-idx="${idx}" data-img="${escapeAttr(a.img || '')}">
+      <div class="editor-card-head">
+        <span class="editor-num-badge">Satwa #${idx + 1} — ${escapeHtml(a.name)}</span>
+        <button class="btn-sm del" onclick="removeSatwaCard(${idx})">Hapus</button>
+      </div>
+      <div class="opts-2x2">
+        <input class="input-text a-name-in" value="${escapeAttr(a.name || '')}" placeholder="Nama Satwa"/>
+        <input class="input-text a-origin-in" value="${escapeAttr(a.origin || '')}" placeholder="Asal / Habitat"/>
+      </div>
+      <div class="photo-preview-box">
+        <div class="a-prev-wrap">
+          ${a.img ? `<img class="photo-preview-img" src="${escapeAttr(a.img)}" alt="${escapeAttr(a.name)}"/>` : `<div class="photo-preview-placeholder">${escapeHtml(a.emoji || "🐾")}</div>`}
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="input-text a-emoji-in" style="width:66px;text-align:center;" value="${escapeAttr(a.emoji || '🐾')}" placeholder="Emoji"/>
+            <label class="btn-sm" style="cursor:pointer;">📷 Tambah/Ganti Foto
+              <input type="file" accept="image/*" style="display:none;" onchange="handleAnimalFileUpload(this, ${idx})"/>
+            </label>
+            ${a.img ? `<button class="btn-sm del" onclick="clearAnimalPhoto(${idx})">Hapus Foto</button>` : ""}
+          </div>
+          <input class="input-text a-img-url-in" style="padding:7px 10px;font-size:12px;" value="${a.img && !a.img.startsWith('data:') ? escapeAttr(a.img) : ''}" placeholder="Atau tempel link URL gambar (.jpg/.png)..." oninput="handleAnimalUrlInput(this, ${idx})"/>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Kalimat Perkenalan (Kenalan yuk!)</div>
+        <textarea class="input-area a-intro-in" placeholder="Tulis kalimat perkenalan satwa...">${escapeHtml(a.intro || '')}</textarea>
+      </div>
+      <div>
+        <div class="field-label">Kalimat Tahukah Kamu? (Fakta Unik)</div>
+        <textarea class="input-area a-fact-in" placeholder="Tulis fakta unik satwa...">${escapeHtml(a.fact || '')}</textarea>
+      </div>
+    </div>
+  `).join("");
+}
+
+function collectCurrentEditorDrafts() {
+  const qCards = document.querySelectorAll("#editorSoalList .editor-card");
+  if (qCards.length) {
+    config.questions = Array.from(qCards).map(card => ({
+      cat: card.querySelector(".q-cat-in").value.trim() || "IPAS",
+      q: card.querySelector(".q-text-in").value.trim(),
+      opts: [
+        card.querySelector(".q-opt0-in").value.trim() || "-",
+        card.querySelector(".q-opt1-in").value.trim() || "-",
+        card.querySelector(".q-opt2-in").value.trim() || "-",
+        card.querySelector(".q-opt3-in").value.trim() || "-"
+      ],
+      ans: Number(card.querySelector(".q-ans-in").value) || 0,
+      exp: card.querySelector(".q-exp-in").value.trim()
+    })).filter(item => item.q.length > 0);
+  }
+
+  const aCards = document.querySelectorAll("#editorSatwaList .editor-card");
+  if (aCards.length) {
+    config.animals = Array.from(aCards).map((card, i) => {
+      const name = card.querySelector(".a-name-in").value.trim() || `Satwa ${i + 1}`;
+      return {
+        id: config.animals[i]?.id || (Date.now() + i),
+        name,
+        origin: card.querySelector(".a-origin-in").value.trim() || "Indonesia",
+        emoji: card.querySelector(".a-emoji-in").value.trim() || "🐾",
+        img: card.dataset.img || "",
+        introTitle: `Kenalan dengan ${name} yuk!`,
+        intro: card.querySelector(".a-intro-in").value.trim(),
+        fact: card.querySelector(".a-fact-in").value.trim()
+      };
+    });
+  }
+}
+
+function handleAnimalFileUpload(input, idx) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    collectCurrentEditorDrafts();
+    config.animals[idx].img = ev.target.result;
+    renderTeacherEditors();
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleAnimalUrlInput(input, idx) {
+  const val = input.value.trim();
+  config.animals[idx].img = val;
+  const card = document.querySelector(`#editorSatwaList .editor-card[data-a-idx="${idx}"]`);
+  if (card) {
+    card.dataset.img = val;
+    const prev = card.querySelector(".a-prev-wrap");
+    const em = card.querySelector(".a-emoji-in").value.trim() || "🐾";
+    prev.innerHTML = val
+      ? `<img class="photo-preview-img" src="${escapeAttr(val)}" alt="Preview"/>`
+      : `<div class="photo-preview-placeholder">${escapeHtml(em)}</div>`;
+  }
+}
+
+function clearAnimalPhoto(idx) {
+  collectCurrentEditorDrafts();
+  config.animals[idx].img = "";
+  renderTeacherEditors();
+}
+
+function addNewSoalCard() {
+  collectCurrentEditorDrafts();
+  config.questions.push({ cat: "IPAS Kelas VI", q: "", opts: ["", "", "", ""], ans: 0, exp: "" });
+  renderTeacherEditors();
+}
+
+function removeSoalCard(idx) {
+  collectCurrentEditorDrafts();
+  config.questions.splice(idx, 1);
+  renderTeacherEditors();
+}
+
+function addNewSatwaCard() {
+  collectCurrentEditorDrafts();
+  config.animals.push({
+    id: Date.now(), name: "", origin: "", emoji: "🐾", img: "",
+    introTitle: "Kenalan yuk!", intro: "", fact: ""
+  });
+  renderTeacherEditors();
+}
+
+function removeSatwaCard(idx) {
+  collectCurrentEditorDrafts();
+  config.animals.splice(idx, 1);
+  renderTeacherEditors();
+}
+
+function saveAllTeacherChanges() {
+  collectCurrentEditorDrafts();
+  config.settings.duration = Number(document.getElementById("setDuration").value) || 120;
+  config.settings.questionCount = Number(document.getElementById("setQCount").value) || 10;
+  config.settings.ptsRight = Number(document.getElementById("setPtsRight").value) || 150;
+  config.settings.ptsStar = Number(document.getElementById("setPtsStar").value) || 10;
+  config.settings.penaltySec = Number(document.getElementById("setPenalty").value) || 5;
+  config.settings.teacherPin = document.getElementById("setPin").value.trim() || "guru123";
+  config.settings.dbUrl = document.getElementById("setDbUrl").value.trim() || DEFAULT_DB_URL;
+  persistConfig();
+  renderTeacherEditors();
+  alert("✅ Semua perubahan soal, satwa, foto, dan pengaturan sudah disimpan!");
+}
+
+function resetDefaultContent() {
+  if (!confirm("Kembalikan soal dan satwa ke 10 data bawaan?")) return;
+  config.questions = DEFAULT_QUESTIONS.map(x => ({...x, opts:[...x.opts]}));
+  config.animals = DEFAULT_ANIMALS.map(x => ({...x}));
+  persistConfig();
+  renderTeacherEditors();
+  alert("Sudah dikembalikan ke 10 soal & 10 satwa bawaan.");
+}
+
+function resetAlbumOnly() {
+  if (!confirm("Hapus status satwa yang sudah terbuka di album?")) return;
+  unlockedAlbum = [];
+  localStorage.setItem(LS_ALBUM, "[]");
+  alert("Album koleksi berhasil direset.");
+}
+
+function renderTeacherScores() {
+  const wrap = document.getElementById("teacherScoreList");
+  if (!wrap) return;
+  const rows = lbData.slice().sort((a,b) => (b.score||0)-(a.score||0));
+  if (!rows.length) { wrap.innerHTML = "<div style='font-size:12px;color:#6b8075;'>Belum ada data siswa.</div>"; return; }
+  wrap.innerHTML = rows.map(r => `<div class="item-card"><b>${escapeHtml(r.name)} (${escapeHtml(r.kelas)})</b> — Skor: ${r.score} | Benar: ${r.correct} | Satwa: ${r.animals}</div>`).join("");
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(s) {
+  return String(s || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+fetchLeaderboard();
+</script>
+</body>
+</html>
